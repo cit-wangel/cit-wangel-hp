@@ -9,6 +9,7 @@
 	<meta name="description" content="ワンダーフォーゲル同好会">
 	<meta name="keywords" content="千葉工業大学,サークル,ワンダーフォーゲル,同好会">
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/sheet.css">
 	<link rel="alternate stylesheet" href="css/change.css" title="change">
 	<script src="js/openclose.js"></script>
 	<script src="js/fixmenu.js"></script>
@@ -90,6 +91,15 @@
 					</ul>
 					<h2>主将からのメッセージ</h2>
 
+					<!--
+						【主将の写真・名前・メッセージ】
+						★更新は主務が「主務フォーム」から行います。このファイルは触りません★
+						下の <div data-sheet="captain"> の中身は js/sheet-loader.js が自動で書き換えます。
+						中に書いてあるのは、読み込みに失敗したときや、まだフォームの回答がないときだけ見える「予備の表示」です。
+						【AI向け】data-sheet="captain"。スプレッドシート「公開_主務」タブの、列ごとの最新の値で
+						.staff-photo-wrap（写真＋キャプション）と .message-box（段落＋署名）を作り直す。
+					-->
+					<div data-sheet="captain">
 					<div class="staff-photo-wrap">
 						<img src="images/hamamoto.jpg" alt="主将 濱本彩音">
 						<p class="staff-photo-caption">主将：濱本 彩音</p>
@@ -116,6 +126,7 @@
 						</p>
 
 						<p class="message-signature">千葉工業大学ワンダーフォーゲル同好会 主将 濱本 彩音</p>
+					</div>
 					</div>
 
 					<!-- 2枚目の写真を追加したい場合は、ここに
@@ -167,6 +178,9 @@
 	<!--メニュー開閉ボタン-->
 	<div id="menubar_hdr" class="close"></div>
 	<!--メニューの開閉処理条件設定　900px以下-->
+	<!--スプレッドシートの読み込み（設定 → 本体 の順番で読み込む）-->
+	<script src="js/sheet-config.js"></script>
+	<script src="js/sheet-loader.js"></script>
 	<script>
 		if (OCwindowWidth() <= 900) {
 			open_close("menubar_hdr", "menubar-s");

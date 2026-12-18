@@ -3,78 +3,88 @@
 公開URL: https://cit-wangel.github.io/cit-wangel-hp/
 
 GitHub Pages で公開している、HTML/CSS/JavaScript だけのサイトです（ビルド作業なし）。
-`main` ブランチに push すると、1〜3分でサイトに反映されます。
+`main` ブランチの中身が変わると、1〜3分でサイトに反映されます。
 
 ---
 
-## ふだんの更新は「スプレッドシート」だけ
+## ふだんの更新に、このリポジトリ（GitHub）は使いません
 
-活動記録・ニュース・お知らせ（募集中／募集終了）は、**このリポジトリではなく**
-サークル共用アカウントの Google スプレッドシート「HP_data」で更新します。
-HTML を開く必要はありません。
-
-| 変えたいもの | どこで変える | サイトのどこに出るか |
+| だれが | 何をする | 使うもの |
 |---|---|---|
-| 活動記録 | スプレッドシート「活動記録」シートの一番下に1行追加 | 活動記録ページ（Details2.html） |
-| ニュース | スプレッドシート「ニュース」シートの一番下に1行追加 | トップページのニュース欄（下から3件） |
-| 募集中／募集終了 | スプレッドシート「お知らせ」シートの「表示」を切り替え | トップページ上部の枠 |
-| それ以外の文章・写真 | このリポジトリの HTML（GitHub上で直接編集できる） | 各ページ |
+| SNS担当 | 活動記録を追加 | Googleフォーム「活動記録フォーム」 |
+| SNS担当 | ニュースを追加 | Googleフォーム「ニュースフォーム」 |
+| 主務 | 募集中／募集終了の切り替え、主将の名前・メッセージ・写真 | Googleフォーム「主務フォーム」 |
+| 主務 | 間違った投稿の修正・削除、お知らせの文面の変更 | スプレッドシート「HP_data」 |
+| 緊急時だけ | デザイン変更、サイトが壊れたときの修理 | このリポジトリ（GitHubのWeb画面）＋ AI |
 
-詳しい手順は引継ぎ資料（Word）にあります。
+### データの流れ
+
+```
+フォーム → スプレッドシート「HP_data」の「回答_〇〇」タブ
+         → 式で「公開_〇〇」タブにまとまる
+         → サイトを開いた人のブラウザが「公開_〇〇」を読み込んで表示
+```
 
 ---
 
-## ファイルの役割
+## 緊急時（サイトが壊れた・デザインを変えたい）
 
-| ファイル | 役割 | ふだん触る？ |
-|---|---|---|
-| `index.html` | トップページ | 触らない（ニュース・お知らせはシートで） |
-| `First.html` / `Message.html` / `Q&A.html` | はじめに／主将メッセージ／Q&A | 年1回、文章を更新 |
-| `Details.html` / `Details1.html` | 活動内容・活動紹介 | ほぼ触らない |
-| `Details2.html` | 活動記録（シートから自動表示） | 触らない |
-| `Link.html` | リンク集 | たまに |
-| `js/sheet-config.js` | スプレッドシートのURL（公開CSV） | シートを作り直したときだけ |
-| `js/sheet-loader.js` | シートを読み込んで表示するプログラム | 仕組みを変えるときだけ |
-| `css/style.css` | サイト全体の見た目 | 見た目を変えるときだけ |
-| `css/sheet.css` | 活動記録カード・お知らせ枠の見た目 | 見た目を変えるときだけ |
-| `css/slide.css` | トップのスライドショー | 写真を入れ替えるときだけ |
-| `images/` | 画像 | 写真を入れ替えるときだけ |
+**まず「元に戻す」。直すのはその後。**
+
+1. GitHub（このページ）で、上の「Commits」または各ファイルの「History」を開き、最後に正しく動いていた版を探す
+2. その版のファイルを開き、中身をコピーして、今のファイルに貼り付けて「Commit changes」
+3. それでもわからなければ、このREADMEと関係しそうなファイルをAIに渡して相談する（下の「AIに渡す説明」）
+
+GitHubの操作はすべてブラウザでできます（ファイルを開く → 右上の鉛筆マーク → 書き換え → Commit changes）。
+VSCode や git コマンドは使わなくて大丈夫です。
 
 注意：ファイル名の大文字・小文字は区別されます（`Link.html` と `link.html` は別物）。
 
 ---
 
-## 困ったとき（よくある症状）
+## ファイルの役割
 
-- **活動記録ページに「読み込めませんでした」と出る**
-  → 「管理者向けの詳細」を開くと原因が書いてあります。多いのは
-  ①見出し行（1行目）が書き換えられた ②「ウェブに公開」が解除された ③`sheet-config.js` のURLが違う。
-- **シートを直したのにサイトが変わらない**
-  → 公開の反映に数分かかります。5〜10分待ってから再読み込み（Ctrl+F5）。
-- **写真が出ない**
-  → 写真の共有設定が「リンクを知っている全員」になっていないと表示されません。表示できないときは「写真を見る」リンクに自動で切り替わります。
-- **トップのニュースやお知らせが古いまま**
-  → 読み込みに失敗すると、HTMLに書いてある予備の表示が出ます。上の「読み込めませんでした」と同じ原因を確認してください。
+| ファイル | 役割 |
+|---|---|
+| `index.html` | トップページ（ニュース・お知らせはシートから自動表示） |
+| `First.html` / `Q&A.html` | はじめに／Q&A（文章は直接書いてある） |
+| `Message.html` | 主将メッセージ（シートから自動表示） |
+| `Details.html` / `Details1.html` | 活動内容・活動紹介 |
+| `Details2.html` | 活動記録（シートから自動表示） |
+| `Link.html` | リンク集 |
+| `js/sheet-config.js` | 読み込むスプレッドシートのURL |
+| `js/sheet-loader.js` | シートを読み込んで表示するプログラム |
+| `css/style.css` | サイト全体の見た目 |
+| `css/sheet.css` | 活動記録カード・お知らせ枠の見た目 |
+| `css/slide.css` | トップのスライドショー |
+| `images/` | 画像 |
 
 ---
 
-## AIに手伝ってもらうとき
+## よくある症状
 
-このファイル（README.md）と、関係するファイル（例：`js/sheet-loader.js`）をAIに渡して、
-「このサイトで○○したい」と相談してください。各ファイルの先頭に【人向け】【AI向け】の説明があります。
+- **活動記録ページに「読み込めませんでした」と出る** → 「管理者向けの詳細」に原因が出る。多いのは ①スプレッドシートのタブ名や見出しが変えられた ②共有の「リンクを知っている全員（閲覧者）」が外された。
+- **フォームで送ったのにサイトに出ない** → 数分待つ。それでも出ないなら、スプレッドシートの「公開_」タブにその行が出ているか確認。出ていなければ、フォームの質問の順番が変わっていないか確認。
+- **写真が出ない** → 写真が入っているドライブのフォルダが「リンクを知っている全員」で共有されていないと表示できない。表示できないときは「写真を見る」リンクに自動で切り替わる。
+- **トップのニュース・お知らせ、主将メッセージが古い内容のまま** → 読み込みに失敗すると、HTMLに書いてある予備の表示が出る。上の①②を確認。
 
-### For AI assistants
+---
+
+## AIに渡す説明（For AI assistants）
+
+The person asking you for help is probably not a programmer. Give step-by-step instructions that can be done in the GitHub web UI (open file → pencil icon → edit → "Commit changes"). Prefer restoring a previous working version over writing new code.
 
 - Static site on GitHub Pages. No build step, no framework, no npm. Keep it that way.
-- Activity records, news and the recruiting notice come from a Google Sheet published to the web as CSV.
-  `js/sheet-config.js` holds the CSV URLs; `js/sheet-loader.js` fetches, parses and renders them.
-- HTML hooks use `data-sheet="activities" | "news" | "notice"`. News/notice keep their static HTML as a fallback when loading fails; activities show an error box with details.
-- Columns are matched **by header name** (NFKC-normalized, whitespace removed), not by position. Header names are defined in `COLUMNS` in `sheet-loader.js` and must match row 1 of each sheet:
-  - 活動記録: 年, 日付, 場所, 種類, 内容, 写真 (required: 年, 場所, 種類)
-  - ニュース: 日付, 本文, NEW表示 (required: 日付, 本文)
-  - お知らせ: 表示, 見出し, 本文, メモ (required: 表示, 見出し; メモ is not displayed)
-- Row order in the sheet is oldest → newest (new rows are appended at the bottom). Rendering is newest first.
-- 種類 values map to tag classes in `TYPE_CLASS`. Adding a type requires three edits: `TYPE_CLASS`, a color in `css/sheet.css` (`.tag-xxx` and `.record-card.type-xxx`), and the dropdown in the sheet.
+- Activity records, news, the recruiting notice and the captain's message come from the Google Sheet "HP_data", read in the browser as CSV via the gviz endpoint (`.../gviz/tq?tqx=out:csv&headers=1&sheet=<tab>`). The sheet must be shared as "anyone with the link: viewer".
+- Tabs in the sheet:
+  - `回答_活動記録`, `回答_ニュース`, `回答_主務`: Google Form response tabs (A = timestamp, then questions in form order).
+  - `活動記録_手入力`, `ニュース_手入力`: records entered by hand (data up to 2026).
+  - `公開_活動記録` (年, 日付, 場所, 種類, 内容, 写真), `公開_ニュース` (日付, 本文, NEW表示), `公開_主務` (募集状況, 主将の名前, メッセージ, 写真): formula tabs that stack the manual tab and the response tab **by column position** and convert everything to text. The site reads only these, plus `お知らせの文面` (状態, 見出し, 本文, メモ).
+- `js/sheet-config.js` holds the four CSV URLs; `js/sheet-loader.js` fetches, parses and renders them into elements marked `data-sheet="activities" | "news" | "notice" | "captain"`.
+- Columns are matched **by header name** in the 公開_ tabs (NFKC-normalized, whitespace removed). Names are listed in `COLUMNS` in `sheet-loader.js`.
+- Row order: oldest at the top, newest at the bottom. Activities and news render newest first. For `公開_主務`, each column's last non-empty value is the current value.
+- 種類 values map to tag classes in `TYPE_CLASS`. Adding a type needs three edits: `TYPE_CLASS`, colors in `css/sheet.css`, and the choices in the activity form.
+- news / notice / captain keep their static HTML as a fallback when loading fails; activities show an error box with details.
 - Always insert sheet text with `textContent`, never `innerHTML`.
 - Many pages repeat the same header/menu markup by hand; when changing the menu, update every HTML file.
-- Past pitfalls in this repo: CSS accidentally placed inside an `@media` block, missing closing `</div>` before `<footer>`, and filename case mismatches. Check brace balance and tag nesting after edits.
+- Past pitfalls in this repo: CSS accidentally placed inside an `@media` block, missing closing `</div>` before `<footer>`, filename case mismatches, and Google Sheets turning "6/20" into a date serial number (handled in the formulas and in `formatActivityDate`).

@@ -4,7 +4,9 @@
 
    【人向け】
    ★ふだんの更新でこのファイルを触る必要はありません★
-   活動記録・ニュース・お知らせの更新は、すべてスプレッドシート側で行います。
+   活動記録・ニュースはSNS担当がフォームから、募集状況・主将メッセージは主務がフォームから更新します。
+   フォームの回答はスプレッドシート「HP_data」に入り、「公開_」で始まるタブにまとめられ、
+   このプログラムがそれを読んで表示します。
    このファイルを直すのは「スプレッドシートに新しい列を増やしたい」
    「種類（タグ）を増やしたい」など、仕組みそのものを変えたいときだけです。
    その場合は、このファイルと README.md をAIに渡して相談すると早いです。
@@ -15,6 +17,7 @@
                                      スプレッドシートのプルダウンにも足す（3か所セット）
        ・ニュースの件数を変えたい   → js/sheet-config.js の newsCount
        ・列の名前を変えたい         → 下の COLUMNS と、スプレッドシートの見出しを両方変える
+                                     （「公開_」タブの見出しは自分で書いた文字。フォームの質問名とは別）
 
    【AI向け】
    - 設定は js/sheet-config.js の window.WANGEL_SHEET_CONFIG（CSV公開URLなど）。
@@ -22,8 +25,16 @@
        data-sheet="activities" … Details2.html。活動記録カードを丸ごと描画する
        data-sheet="news"       … index.html の <dl>。中身を差し替える
        data-sheet="notice"     … index.html。お知らせ枠を差し替える
-     news / notice は、HTMLに書かれた中身が「予備の表示」。読み込みに失敗したら
+       data-sheet="captain"    … Message.html。主将の写真・名前・メッセージを差し替える
+     news / notice / captain は、HTMLに書かれた中身が「予備の表示」。読み込みに失敗したら
      そのまま残す（＝サイトが空っぽにならない）。activities は失敗時にメッセージを出す。
+   - 読むタブ（スプレッドシート「HP_data」）：
+       公開_活動記録 … 活動記録_手入力 ＋ 回答_活動記録（フォーム）を式でまとめたもの
+       公開_ニュース … ニュース_手入力 ＋ 回答_ニュース（フォーム）
+       公開_主務     … 回答_主務（フォーム）。列ごとに「一番下の空でない値」を最新として使う
+       お知らせの文面 … 状態（募集中/募集終了）ごとの見出し・本文
+     「公開_」タブは列の位置で回答タブを参照しているので、フォームの質問名を変えても止まらない。
+     質問の順番を変えたり消したりすると列がずれるので注意。
    - 列は「位置」ではなく「見出しの名前」で探す（COLUMNS）。見出しは
      NFKC正規化＋空白除去して比較するので、全角/半角や空白の違いは吸収する。
    - シートの行の順番：新しい記録ほど下。表示は新しい順（下の行が上）。
@@ -38,7 +49,8 @@
 	var COLUMNS = {
 		activities: { required: ["年", "場所", "種類"], optional: ["日付", "内容", "写真"] },
 		news:       { required: ["日付", "本文"],       optional: ["NEW表示"] },
-		notice:     { required: ["表示", "見出し"],     optional: ["本文"] }
+		manager:    { required: ["募集状況"],           optional: ["主将の名前", "メッセージ", "写真"] },
+		noticeText: { required: ["状態", "見出し"],     optional: ["本文"] }
 	};
 
 	/* ---- 「種類」の値 → タグの色クラス（色そのものは css/style.css と css/sheet.css） ---- */
@@ -158,6 +170,10 @@
 		var s = normalizeHeader(raw);
 		var m;
 		if (s === "" || s === "不明" || s === "日付不明") { return "日付不明"; }
+		if (/^\d{5}$/.test(s)) { // 日付が数字（シリアル値）になってしまった場合
+			var d = new Date(Date.UTC(1899, 11, 30) + parseInt(s, 10) * 86400000);
+			return (d.getUTCMonth() + 1) + "/" + d.getUTCDate();
+		}
 		if ((m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/))) { return (+m[2]) + "/" + (+m[3]); }
 		if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { return (+m[1]) + "/" + (+m[2]); }
 		if ((m = s.match(/^(\d{4})\/(.+)$/))) { return m[2]; } // 「2026/9/1,2,3」→「9/1,2,3」
@@ -173,7 +189,7 @@
 	// 写真：Googleドライブの共有リンクは表示用の画像URLに変換する
 	//   戻り値 { img: 画像として表示するURL or null, link: クリック先URL }
 	function photoInfo(raw) {
-		var s = clean(raw);
+		var s = clean(String(raw || "").split(/[,\s]+/)[0]); // フォームで複数枚送られたら1枚目
 		if (!s) { return null; }
 		if (/^images\//.test(s)) { return { img: s, link: s }; }      // サイト内の画像
 		if (!/^https?:\/\//i.test(s)) { return null; }                 // URLでなければ無視
@@ -296,17 +312,64 @@
 		});
 	}
 
-	/* ======================== お知らせ（index.html） ======================== */
+	/* ======================== 主務の更新（お知らせ・主将） ======================== */
 
-	function renderNotice(root, items) {
-		var shown = items.filter(function (item) { return normalizeHeader(item["表示"]) === "表示する"; });
-		root.innerHTML = "";
-		shown.forEach(function (item) {
-			var section = el("section", "notice-box");
-			section.appendChild(el("h2", null, item["見出し"]));
-			if (clean(item["本文"])) { section.appendChild(el("p", null, item["本文"])); }
-			root.appendChild(section);
+	// 列ごとに「一番下の、空でない値」を取り出す（＝主務が最後に送った値）
+	function latestValues(items) {
+		var latest = {};
+		items.forEach(function (item) {
+			Object.keys(item).forEach(function (key) {
+				if (clean(item[key]) !== "") { latest[key] = clean(item[key]); }
+			});
 		});
+		return latest;
+	}
+
+	// お知らせ枠（index.html）
+	function renderNotice(root, status, templates) {
+		if (!status) { return; }                          // まだ主務の回答がない → 予備の表示のまま
+		var key = normalizeHeader(status);
+		if (key === "表示しない") { root.innerHTML = ""; return; }
+		var t = templates.filter(function (row) { return normalizeHeader(row["状態"]) === key; })[0];
+		if (!t) {
+			console.warn("[sheet-loader] お知らせの文面に「" + status + "」の行がありません");
+			return;
+		}
+		root.innerHTML = "";
+		var section = el("section", "notice-box");
+		section.appendChild(el("h2", null, t["見出し"]));
+		if (clean(t["本文"])) { section.appendChild(el("p", null, t["本文"])); }
+		root.appendChild(section);
+	}
+
+	// 主将の写真・名前・メッセージ（Message.html）
+	function renderCaptain(root, latest) {
+		var name = latest["主将の名前"], message = latest["メッセージ"], photo = photoInfo(latest["写真"]);
+		if (!name && !message) { return; }               // まだ回答がない → 予備の表示のまま
+		root.innerHTML = "";
+		if (photo && photo.img) {
+			var wrap = el("div", "staff-photo-wrap");
+			var img = el("img");
+			img.src = photo.img;
+			img.alt = "主将" + (name ? " " + name : "");
+			img.onerror = function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } };
+			wrap.appendChild(img);
+			if (name) { wrap.appendChild(el("p", "staff-photo-caption", "主将：" + name)); }
+			root.appendChild(wrap);
+		}
+		var box = el("div", "message-box");
+		// 空行で段落を分け、段落の中の改行はそのまま改行にする
+		String(message || "").split(/\n\s*\n/).forEach(function (para) {
+			if (!clean(para)) { return; }
+			var p = el("p");
+			clean(para).split("\n").forEach(function (line, i) {
+				if (i > 0) { p.appendChild(document.createElement("br")); }
+				p.appendChild(document.createTextNode(line));
+			});
+			box.appendChild(p);
+		});
+		if (name) { box.appendChild(el("p", "message-signature", "千葉工業大学ワンダーフォーゲル同好会 主将 " + name)); }
+		root.appendChild(box);
 	}
 
 	/* ======================== 起動 ======================== */
@@ -329,17 +392,26 @@
 	function start() {
 		var activities = document.querySelector('[data-sheet="activities"]');
 		if (activities) {
-			load("activities", CONFIG.activitiesCsvUrl, "活動記録",
+			load("activities", CONFIG.activitiesCsvUrl, "公開_活動記録",
 				function (items) { renderActivities(activities, items); },
 				function (err) { showActivitiesError(activities, err); });
 		}
 		var news = document.querySelector('[data-sheet="news"]');
 		if (news) { // 失敗したらHTMLに書いてある予備のニュースのまま
-			load("news", CONFIG.newsCsvUrl, "ニュース", function (items) { renderNews(news, items); });
+			load("news", CONFIG.newsCsvUrl, "公開_ニュース", function (items) { renderNews(news, items); });
 		}
 		var notice = document.querySelector('[data-sheet="notice"]');
-		if (notice) { // 失敗したらHTMLに書いてある予備のお知らせのまま
-			load("notice", CONFIG.noticeCsvUrl, "お知らせ", function (items) { renderNotice(notice, items); });
+		var captain = document.querySelector('[data-sheet="captain"]');
+		if (notice || captain) { // 失敗したらHTMLに書いてある予備の表示のまま
+			load("manager", CONFIG.managerCsvUrl, "公開_主務", function (items) {
+				var latest = latestValues(items);
+				if (captain) { renderCaptain(captain, latest); }
+				if (notice) {
+					load("noticeText", CONFIG.noticeTextCsvUrl, "お知らせの文面", function (templates) {
+						renderNotice(notice, latest["募集状況"], templates);
+					});
+				}
+			});
 		}
 	}
 
