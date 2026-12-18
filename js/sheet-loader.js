@@ -25,13 +25,14 @@
        data-sheet="activities" … Details2.html。活動記録カードを丸ごと描画する
        data-sheet="news"       … index.html の <dl>。中身を差し替える
        data-sheet="notice"     … index.html。お知らせ枠を差し替える
-       data-sheet="captain"    … Message.html。主将の写真・名前・メッセージを差し替える
+       data-sheet="captain"    … Message.html。歴代主将（年度・名前・写真・メッセージ）を新しい順に並べる
      news / notice / captain は、HTMLに書かれた中身が「予備の表示」。読み込みに失敗したら
      そのまま残す（＝サイトが空っぽにならない）。activities は失敗時にメッセージを出す。
    - 読むタブ（スプレッドシート「HP_data」）：
        公開_活動記録 … 活動記録_手入力 ＋ 回答_活動記録（フォーム）を式でまとめたもの
        公開_ニュース … ニュース_手入力 ＋ 回答_ニュース（フォーム）
-       公開_管理者     … 回答_管理者（フォーム）。列ごとに「一番下の空でない値」を最新として使う
+       公開_管理者     … 主将_手入力 ＋ 回答_管理者（フォーム）。募集状況は「一番下の空でない値」。
+                       主将は年度ごとに1人（同じ年度は一番下の行）で、新しい年度から順に全員表示
        お知らせの文面 … 状態（募集中/募集終了）ごとの見出し・本文
      「公開_」タブは列の位置で回答タブを参照しているので、フォームの質問名を変えても止まらない。
      質問の順番を変えたり消したりすると列がずれるので注意。
@@ -49,7 +50,7 @@
 	var COLUMNS = {
 		activities: { required: ["年", "場所", "種類"], optional: ["日付", "内容", "写真"] },
 		news:       { required: ["日付", "本文"],       optional: ["NEW表示"] },
-		manager:    { required: ["募集状況"],           optional: ["主将の名前", "メッセージ", "写真"] },
+		manager:    { required: ["募集状況"],           optional: ["主将の名前", "メッセージ", "写真", "年度"] },
 		noticeText: { required: ["状態", "見出し"],     optional: ["本文"] }
 	};
 
@@ -304,17 +305,39 @@
 		var latest = items.slice(-count).reverse(); // 一番下の行が最新
 		if (!latest.length) { return; }
 		dl.innerHTML = "";
-		latest.forEach(function (item) {
+		latest.forEach(function (item, i) {
 			dl.appendChild(el("dt", null, formatNewsDate(item["日付"])));
 			var dd = el("dd", null, item["本文"]);
-			if (normalizeHeader(item["NEW表示"]) === "あり") { dd.appendChild(el("span", "newicon", "NEW")); }
+			// NEWは一番新しいニュースにだけ付ける（古いNEWは自動で消える）
+			if (i === 0 && normalizeHeader(item["NEW表示"]) === "あり") { dd.appendChild(el("span", "newicon", "NEW")); }
 			dl.appendChild(dd);
 		});
 	}
 
 	/* ======================== 管理者の更新（お知らせ・主将） ======================== */
 
-	// 列ごとに「一番下の、空でない値」を取り出す（＝管理者が最後に送った値）
+	// 歴代主将の一覧を作る
+	//   名前・メッセージ・写真のどれかが入っている行を1人分として、年度ごとに「一番下の行」を使う
+	//   （同じ年度で送り直したら、新しい方で上書き＝打ち間違いの修正になる）
+	//   並びは年度の新しい順。年度が空の行は、いちばん上に出す（年度の入れ忘れでも表示はされる）
+	function captainList(items) {
+		var byYear = {}, noYear = [];
+		items.forEach(function (item) {
+			var entry = {
+				year: parseYear(item["年度"], ""),
+				name: clean(item["主将の名前"]),
+				message: clean(item["メッセージ"]),
+				photo: clean(item["写真"])
+			};
+			if (!entry.name && !entry.message && !entry.photo) { return; }
+			if (entry.year === null) { noYear.unshift(entry); }
+			else { byYear[entry.year] = entry; }
+		});
+		var years = Object.keys(byYear).map(Number).sort(function (x, y) { return y - x; });
+		return noYear.concat(years.map(function (y) { return byYear[y]; }));
+	}
+
+	// 列ごとに「一番下の、空でない値」を取り出す（募集状況に使う＝管理者が最後に選んだ状態）
 	function latestValues(items) {
 		var latest = {};
 		items.forEach(function (item) {
@@ -342,34 +365,43 @@
 		root.appendChild(section);
 	}
 
-	// 主将の写真・名前・メッセージ（Message.html）
-	function renderCaptain(root, latest) {
-		var name = latest["主将の名前"], message = latest["メッセージ"], photo = photoInfo(latest["写真"]);
-		if (!name && !message) { return; }               // まだ回答がない → 予備の表示のまま
+	// 歴代主将の写真・名前・メッセージ（Message.html）。新しい年度が上
+	function renderCaptains(root, list) {
+		if (!list.length) { return; }                    // まだ回答がない → 予備の表示のまま
 		root.innerHTML = "";
-		if (photo && photo.img) {
-			var wrap = el("div", "staff-photo-wrap");
-			var img = el("img");
-			img.src = photo.img;
-			img.alt = "主将" + (name ? " " + name : "");
-			img.onerror = function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } };
-			wrap.appendChild(img);
-			if (name) { wrap.appendChild(el("p", "staff-photo-caption", "主将：" + name)); }
-			root.appendChild(wrap);
-		}
-		var box = el("div", "message-box");
-		// 空行で段落を分け、段落の中の改行はそのまま改行にする
-		String(message || "").split(/\n\s*\n/).forEach(function (para) {
-			if (!clean(para)) { return; }
-			var p = el("p");
-			clean(para).split("\n").forEach(function (line, i) {
-				if (i > 0) { p.appendChild(document.createElement("br")); }
-				p.appendChild(document.createTextNode(line));
+		list.forEach(function (c) {
+			var entry = el("article", "captain-entry");
+			var title = (c.year ? c.year + "年度 " : "") + "主将" + (c.name ? " " + c.name : "");
+			entry.appendChild(el("h3", "captain-title", title));
+			var photo = photoInfo(c.photo);
+			if (photo && photo.img) {
+				var wrap = el("div", "staff-photo-wrap");
+				var img = el("img");
+				img.src = photo.img;
+				img.alt = title;
+				img.loading = "lazy";
+				img.onerror = function () { if (wrap.parentNode) { wrap.parentNode.removeChild(wrap); } };
+				wrap.appendChild(img);
+				entry.appendChild(wrap);
+			}
+			var box = el("div", "message-box");
+			// 空行で段落を分け、段落の中の改行はそのまま改行にする
+			c.message.split(/\n\s*\n/).forEach(function (para) {
+				if (!clean(para)) { return; }
+				var p = el("p");
+				clean(para).split("\n").forEach(function (line, i) {
+					if (i > 0) { p.appendChild(document.createElement("br")); }
+					p.appendChild(document.createTextNode(line));
+				});
+				box.appendChild(p);
 			});
-			box.appendChild(p);
+			if (c.name) {
+				box.appendChild(el("p", "message-signature",
+					"千葉工業大学ワンダーフォーゲル同好会 " + (c.year ? c.year + "年度 " : "") + "主将 " + c.name));
+			}
+			entry.appendChild(box);
+			root.appendChild(entry);
 		});
-		if (name) { box.appendChild(el("p", "message-signature", "千葉工業大学ワンダーフォーゲル同好会 主将 " + name)); }
-		root.appendChild(box);
 	}
 
 	/* ======================== 起動 ======================== */
@@ -405,7 +437,7 @@
 		if (notice || captain) { // 失敗したらHTMLに書いてある予備の表示のまま
 			load("manager", CONFIG.managerCsvUrl, "公開_管理者", function (items) {
 				var latest = latestValues(items);
-				if (captain) { renderCaptain(captain, latest); }
+				if (captain) { renderCaptains(captain, captainList(items)); }
 				if (notice) {
 					load("noticeText", CONFIG.noticeTextCsvUrl, "お知らせの文面", function (templates) {
 						renderNotice(notice, latest["募集状況"], templates);

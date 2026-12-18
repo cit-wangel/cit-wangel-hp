@@ -145,6 +145,16 @@
 	margin: 0;
 }
 
+/* ---- 歴代主将（Message.html） ---- */
+.captain-entry {
+	display: flow-root;	/*右に回り込む写真を箱の中に収める*/
+	margin-bottom: 40px;
+}
+.captain-entry + .captain-entry {
+	padding-top: 30px;
+	border-top: 1px dashed #c8d8cc;
+}
+
 /* ---- スマホ ---- */
 @media screen and (max-width: 600px) {
 	.record-grid {
