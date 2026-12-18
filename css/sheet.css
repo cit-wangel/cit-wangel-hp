@@ -1,0 +1,157 @@
+/* ==========================================================================
+   sheet.css ── スプレッドシート連携部分（活動記録カード・お知らせ枠）の見た目
+   ==========================================================================
+
+   【人向け】
+   ふだんの更新では触りません。見た目（色・大きさ）を変えたいときだけ触ります。
+   style.css とは分けてあるので、ここを変えても他のページは崩れません。
+
+   【AI向け】
+   - js/sheet-loader.js が作るHTMLの見た目だけを担当する。
+   - タグの色：.tag-climb / .tag-hike / .tag-ski / .tag-event / .tag-other は
+     style.css 側に定義済み。.tag-camp（合宿）だけここで追加している。
+   - カードの左線の色は .type-xxx で決める（.tag-xxx と同じ色にそろえる）。
+   ========================================================================== */
+
+/* ---- 種類ごとの色（タグを増やすときはここに1行足す） ---- */
+.tag-camp { background: #f0a04b; }	/*合宿＝オレンジ*/
+
+.record-card.type-climb { --type-color: #7ebb77; }
+.record-card.type-hike  { --type-color: #5b9bd5; }
+.record-card.type-ski   { --type-color: #4fc3f7; }
+.record-card.type-camp  { --type-color: #f0a04b; }
+.record-card.type-event { --type-color: #e879a0; }
+.record-card.type-other { --type-color: #999999; }
+
+/* ---- カードの並び ---- */
+.record-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 14px;
+	margin-bottom: 34px;
+	align-items: start;
+}
+
+/* ---- カード1枚 ---- */
+.record-card {
+	background: #fff;
+	border: 1px solid #e3e3e3;
+	border-left: 6px solid var(--type-color, #999);
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.record-card.has-photo {
+	border-left-width: 1px;
+	border-top: 6px solid var(--type-color, #999);
+}
+.record-photo {
+	display: block;
+	aspect-ratio: 16 / 9;
+	background: #eef3ef;
+}
+.record-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;	/*写真の縦横比が違っても枠に合わせて切り抜く*/
+	display: block;
+}
+.record-body {
+	padding: 12px 16px 14px;
+}
+.record-date {
+	margin: 0;
+	color: #666;
+	font-size: 90%;
+	letter-spacing: 0.05em;
+}
+.record-place {
+	margin: 2px 0 8px;
+	font-size: 130%;
+	font-weight: bold;
+	line-height: 1.4;
+}
+.record-meta {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.record-meta .tag {
+	margin: 0;
+}
+/* style.css の「#main p」の余白がカード内に効かないように打ち消す */
+#main .record-card p,
+#main .sheet-error p,
+#main .notice-box p {
+	padding: 0;
+}
+#main .record-card p + p {
+	margin-top: 0;
+}
+.record-note {
+	color: #444;
+	font-size: 90%;
+}
+.record-photo-link {
+	display: inline-block;
+	margin-top: 8px;
+	font-size: 90%;
+}
+
+/* ---- 読み込み中・エラー表示 ---- */
+#main .sheet-message {
+	padding: 20px;
+	color: #666;
+}
+.sheet-error {
+	margin: 10px 20px 30px;
+	padding: 16px 20px;
+	border: 2px solid #e6c200;
+	border-radius: 10px;
+	background: #fff8e1;
+}
+.sheet-error p {
+	margin: 0 0 6px;
+}
+.sheet-error summary {
+	cursor: pointer;
+	color: #6b5600;
+	font-size: 90%;
+}
+
+/* ---- トップページのお知らせ枠（募集中／募集終了） ---- */
+.notice-box {
+	margin: 0 0 30px;
+	padding: 18px 22px;
+	border: 3px solid #e6a23c;
+	border-radius: 10px;
+	background: #fff8ec;
+}
+#main .notice-box h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	border: none;
+	background: none;
+	color: #8a4b00;
+	font-size: 130%;
+}
+#main .notice-box h2::first-letter {
+	border: none;
+	padding: 0;
+}
+#main .notice-box h2 + p {
+	margin: 0;
+}
+
+/* ---- スマホ ---- */
+@media screen and (max-width: 600px) {
+	.record-grid {
+		grid-template-columns: 1fr;
+		gap: 10px;
+	}
+	.record-place {
+		font-size: 120%;
+	}
+}

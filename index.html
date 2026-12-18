@@ -4,13 +4,14 @@
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>ワンダーフォーゲル同好会</title>
+	<title>千葉工業大学ワンダーフォーゲル | 軽登山・ハイキングサークル</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="千葉工業大学ワンダーフォーゲル同好会の公式サイトです。軽登山・ハイキングを中心に活動する、初心者も安心して参加できるアウトドアサークルです。">
 	<meta name="keywords" content="千葉工業大学,サークル,ワンダーフォーゲル,同好会">
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="alternate stylesheet" href="css/change.css" title="change">
 	<link rel="icon" href="images/wangel_icon.jpg" type="image/jpeg">
+	<link rel="stylesheet" href="css/sheet.css">
 	<script src="js/openclose.js"></script>
 	<script src="js/fixmenu.js"></script>
 	<script src="js/fixmenu_pagetop.js"></script>
@@ -90,14 +91,22 @@
 
 			<div id="main">
 
-				<!--募集終了のお知らせ（募集を再開したら、このsectionタグごと3行コメントアウトしてください）-->
-				<section class="notice-box">
-					<h2>⚠️現在部員募集は行っておりません</h2>
-					<p>もしご興味のある方は来年の新歓までお待ちください</p>
-				</section>
+				<!--
+					【お知らせ枠（募集中／募集終了）】
+					★切り替えはスプレッドシートの「お知らせ」シートで行います（「表示」を選び直すだけ）★
+					下の <div data-sheet="notice"> の中身は js/sheet-loader.js が自動で書き換えます。
+					中に書いてある文は、読み込みに失敗したときだけ見える「予備の表示」です。
+					【AI向け】data-sheet="notice"。成功時は「表示する」の行だけ .notice-box として描画、0件なら空。
+				-->
+				<div data-sheet="notice">
+					<section class="notice-box">
+						<h2>⚠️現在部員募集は行っておりません</h2>
+						<p>もしご興味のある方は来年の新歓までお待ちください</p>
+					</section>
+				</div>
 
 				<section>
-					<h2>⛰️ワンダーフォーゲルとは</h2>
+					<h2>⛰️千葉工業大学ワンダーフォーゲルとは</h2>
 					<div class="text">
 						<p>「ワンダーフォーゲル（Wandervogel）」とは、ドイツ語で<strong>「渡り鳥」</strong>を意味する言葉。
 							山や自然の中を自分の足で歩き、仲間と一緒に景色や発見を分かち合う――
@@ -126,11 +135,18 @@
 
 				<section id="new">
 					<h2>&#128240;ニュース</h2>
-					<dl>
+					<!--
+						【ニュース】
+						★追加はスプレッドシートの「ニュース」シートの一番下に1行書くだけです★
+						シートの下から3件が、新しい順にここへ自動で表示されます（件数は js/sheet-config.js）。
+						下の <dl> の中身は、読み込みに失敗したときだけ見える「予備の表示」です。
+						【AI向け】data-sheet="news"。成功時は <dt>日付</dt><dd>本文<span class="newicon">NEW</span></dd> で差し替え。
+					-->
+					<dl data-sheet="news">
 						<dt>2026/9/1,2,3</dt>
-						<dd>無事夏合宿が終わり、より強い絆が結ばれました</dd>
+						<dd>無事夏合宿が終わり、より強い絆が結ばれました<span class="newicon">NEW</span></dd>
 						<dt>2026/4/25</dt>
-						<dd>新歓参加人数112人,合計部員数176人へなりました。<span class="newicon">NEW</span></dd>
+						<dd>新歓参加人数112人,合計部員数176人へなりました。</dd>
 						<dt>2026/2/9,10</dt>
 						<dd>無事冬合宿を終えて、新しい代への移り変わりを感じました</dd>
 					</dl>
@@ -181,6 +197,10 @@
 
 	<!--ページの上部に戻る「↑」ボタン-->
 	<p class="nav-fix-pos-pagetop"><a href="#">↑</a></p>
+
+	<!--スプレッドシートの読み込み（設定 → 本体 の順番で読み込む）-->
+	<script src="js/sheet-config.js"></script>
+	<script src="js/sheet-loader.js"></script>
 
 	<!--メニュー開閉ボタン-->
 	<div id="menubar_hdr" class="close"></div>
