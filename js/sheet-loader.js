@@ -4,7 +4,7 @@
 
    【人向け】
    ★ふだんの更新でこのファイルを触る必要はありません★
-   活動記録・ニュースはSNS担当がフォームから、募集状況・主将メッセージは主務がフォームから更新します。
+   活動記録・ニュースはSNS担当がフォームから、募集状況・主将メッセージは管理者がフォームから更新します。
    フォームの回答はスプレッドシート「HP_data」に入り、「公開_」で始まるタブにまとめられ、
    このプログラムがそれを読んで表示します。
    このファイルを直すのは「スプレッドシートに新しい列を増やしたい」
@@ -31,7 +31,7 @@
    - 読むタブ（スプレッドシート「HP_data」）：
        公開_活動記録 … 活動記録_手入力 ＋ 回答_活動記録（フォーム）を式でまとめたもの
        公開_ニュース … ニュース_手入力 ＋ 回答_ニュース（フォーム）
-       公開_主務     … 回答_主務（フォーム）。列ごとに「一番下の空でない値」を最新として使う
+       公開_管理者     … 回答_管理者（フォーム）。列ごとに「一番下の空でない値」を最新として使う
        お知らせの文面 … 状態（募集中/募集終了）ごとの見出し・本文
      「公開_」タブは列の位置で回答タブを参照しているので、フォームの質問名を変えても止まらない。
      質問の順番を変えたり消したりすると列がずれるので注意。
@@ -312,9 +312,9 @@
 		});
 	}
 
-	/* ======================== 主務の更新（お知らせ・主将） ======================== */
+	/* ======================== 管理者の更新（お知らせ・主将） ======================== */
 
-	// 列ごとに「一番下の、空でない値」を取り出す（＝主務が最後に送った値）
+	// 列ごとに「一番下の、空でない値」を取り出す（＝管理者が最後に送った値）
 	function latestValues(items) {
 		var latest = {};
 		items.forEach(function (item) {
@@ -327,7 +327,7 @@
 
 	// お知らせ枠（index.html）
 	function renderNotice(root, status, templates) {
-		if (!status) { return; }                          // まだ主務の回答がない → 予備の表示のまま
+		if (!status) { return; }                          // まだ管理者の回答がない → 予備の表示のまま
 		var key = normalizeHeader(status);
 		if (key === "表示しない") { root.innerHTML = ""; return; }
 		var t = templates.filter(function (row) { return normalizeHeader(row["状態"]) === key; })[0];
@@ -403,7 +403,7 @@
 		var notice = document.querySelector('[data-sheet="notice"]');
 		var captain = document.querySelector('[data-sheet="captain"]');
 		if (notice || captain) { // 失敗したらHTMLに書いてある予備の表示のまま
-			load("manager", CONFIG.managerCsvUrl, "公開_主務", function (items) {
+			load("manager", CONFIG.managerCsvUrl, "公開_管理者", function (items) {
 				var latest = latestValues(items);
 				if (captain) { renderCaptain(captain, latest); }
 				if (notice) {

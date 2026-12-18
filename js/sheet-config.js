@@ -19,7 +19,7 @@
    - gviz の CSV 出力を使っている：
      https://docs.google.com/spreadsheets/d/<ID>/gviz/tq?tqx=out:csv&headers=1&sheet=<タブ名をURLエンコード>
      スプレッドシートの共有が「リンクを知っている全員（閲覧者）」のときに動く。
-   - 読むのは「公開_活動記録」「公開_ニュース」「公開_主務」「お知らせの文面」の4タブ。
+   - 読むのは「公開_活動記録」「公開_ニュース」「公開_管理者」「お知らせの文面」の4タブ。
      「公開_」タブは式で手入力タブとフォーム回答タブをまとめ、全部を文字に変換している
      （gviz は列の型が混ざると値を落とすことがあるため）。
    - URLが空文字のときは読み込みをせず、HTMLに書いてある予備の表示のまま。
@@ -33,8 +33,8 @@ window.WANGEL_SHEET_CONFIG = {
 	// 「公開_ニュース」タブ（index.html で使う）
 	newsCsvUrl: "https://docs.google.com/spreadsheets/d/1b59A8YC_FyVCYgXBrKXurQQ93nY-kKKdzr3kPlsfUHQ/gviz/tq?tqx=out:csv&headers=1&sheet=%E5%85%AC%E9%96%8B_%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9",
 
-	// 「公開_主務」タブ（募集状況：index.html、主将メッセージ：Message.html で使う）
-	managerCsvUrl: "https://docs.google.com/spreadsheets/d/1b59A8YC_FyVCYgXBrKXurQQ93nY-kKKdzr3kPlsfUHQ/gviz/tq?tqx=out:csv&headers=1&sheet=%E5%85%AC%E9%96%8B_%E4%B8%BB%E5%8B%99",
+	// 「公開_管理者」タブ（募集状況：index.html、主将メッセージ：Message.html で使う）
+	managerCsvUrl: "https://docs.google.com/spreadsheets/d/1b59A8YC_FyVCYgXBrKXurQQ93nY-kKKdzr3kPlsfUHQ/gviz/tq?tqx=out:csv&headers=1&sheet=%E5%85%AC%E9%96%8B_%E7%AE%A1%E7%90%86%E8%80%85",
 
 	// 「お知らせの文面」タブ（index.html で使う）
 	noticeTextCsvUrl: "https://docs.google.com/spreadsheets/d/1b59A8YC_FyVCYgXBrKXurQQ93nY-kKKdzr3kPlsfUHQ/gviz/tq?tqx=out:csv&headers=1&sheet=%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B%E3%81%AE%E6%96%87%E9%9D%A2",
