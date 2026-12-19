@@ -1,6 +1,8 @@
 # 千葉工業大学ワンダーフォーゲル同好会 ホームページ
 
-公開URL: https://cit-wangel.github.io/cit-wangel-hp/
+公開URL: https://cit-wangel.github.io/
+
+リポジトリ名を `cit-wangel.github.io` にしているので、一番上の住所で公開されます（名前を変えると住所も変わるので注意）。
 
 GitHub Pages で公開している、HTML/CSS/JavaScript だけのサイトです（ビルド作業なし）。
 `main` ブランチの中身が変わると、1〜3分でサイトに反映されます。
