@@ -4,7 +4,7 @@
 
    【人向け】
    ★ふだんの更新でこのファイルを触る必要はありません★
-   活動記録・ニュースはSNS担当がフォームから、募集状況・主将メッセージはHP・SNS担当がフォームから更新します。
+   活動記録・ニュースはSNS担当がフォームから、募集状況・主将メッセージはSNS担当がフォームから更新します。
    フォームの回答はスプレッドシート「HP_data」に入り、「公開_」で始まるタブにまとめられ、
    このプログラムがそれを読んで表示します。
    このファイルを直すのは「スプレッドシートに新しい列を増やしたい」
@@ -31,7 +31,7 @@
    - 読むタブ（スプレッドシート「HP_data」）：
        公開_活動記録 … 活動記録_手入力 ＋ 回答_活動記録（フォーム）を式でまとめたもの
        公開_ニュース … ニュース_手入力 ＋ 回答_ニュース（フォーム）
-       公開_募集主将     … 主将_手入力 ＋ 回答_募集主将（フォーム）。募集状況は「一番下の空でない値」。
+       公開_代替わり     … 代替わり_手入力 ＋ 回答_代替わり（フォーム）。募集状況は「一番下の空でない値」。
                        主将は年度ごとに1人（同じ年度は一番下の行）で、新しい年度から順に全員表示
        お知らせの文面 … 状態（募集中/募集終了）ごとの見出し・本文
      「公開_」タブは列の位置で回答タブを参照しているので、フォームの質問名を変えても止まらない。
@@ -314,7 +314,7 @@
 		});
 	}
 
-	/* ======================== 募集・主将フォームの更新（お知らせ・主将） ======================== */
+	/* ======================== 代替わりフォームの更新（お知らせ・主将） ======================== */
 
 	// 歴代主将の一覧を作る
 	//   名前・メッセージ・写真のどれかが入っている行を1人分として、年度ごとに「一番下の行」を使う
@@ -337,7 +337,7 @@
 		return noYear.concat(years.map(function (y) { return byYear[y]; }));
 	}
 
-	// 列ごとに「一番下の、空でない値」を取り出す（募集状況に使う＝HP・SNS担当が最後に選んだ状態）
+	// 列ごとに「一番下の、空でない値」を取り出す（募集状況に使う＝SNS担当が最後に選んだ状態）
 	function latestValues(items) {
 		var latest = {};
 		items.forEach(function (item) {
@@ -350,7 +350,7 @@
 
 	// お知らせ枠（index.html）
 	function renderNotice(root, status, templates) {
-		if (!status) { return; }                          // まだ募集・主将フォームの回答がない → 予備の表示のまま
+		if (!status) { return; }                          // まだ代替わりフォームの回答がない → 予備の表示のまま
 		var key = normalizeHeader(status);
 		if (key === "表示しない") { root.innerHTML = ""; return; }
 		var t = templates.filter(function (row) { return normalizeHeader(row["状態"]) === key; })[0];
@@ -435,7 +435,7 @@
 		var notice = document.querySelector('[data-sheet="notice"]');
 		var captain = document.querySelector('[data-sheet="captain"]');
 		if (notice || captain) { // 失敗したらHTMLに書いてある予備の表示のまま
-			load("manager", CONFIG.managerCsvUrl, "公開_募集主将", function (items) {
+			load("manager", CONFIG.managerCsvUrl, "公開_代替わり", function (items) {
 				var latest = latestValues(items);
 				if (captain) { renderCaptains(captain, captainList(items)); }
 				if (notice) {
